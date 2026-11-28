@@ -111,7 +111,7 @@ async def tp_get_equipment(type: str = "all") -> dict[str, Any]:
         # Filter by type
         if type != "all":
             type_id = EQUIPMENT_TYPES[type]
-            items = [e for e in items if e.get("equipmentType") == type_id]
+            items = [e for e in items if e.get("type") == type_id]
 
         # Format for output
         formatted = []
@@ -119,10 +119,10 @@ async def tp_get_equipment(type: str = "all") -> dict[str, Any]:
             item: dict[str, Any] = {
                 "id": e.get("equipmentId"),
                 "name": e.get("name"),
-                "type": "bike" if e.get("equipmentType") == 1 else "shoe",
+                "type": "bike" if e.get("type") == 1 else "shoe",
                 "brand": e.get("brand"),
                 "model": e.get("model"),
-                "distance_km": round(e.get("distance", 0) / 1000, 1),
+                "distance_km": round(e.get("actualDistance", 0) / 1000, 1),
                 "starting_distance_km": round(e.get("startingDistance", 0) / 1000, 1),
                 "max_distance_km": round(e.get("maxDistance", 0) / 1000, 1) if e.get("maxDistance") else None,
                 "retired": e.get("retired", False),
@@ -223,13 +223,13 @@ async def tp_create_equipment(
         new_item: dict[str, Any] = {
             "equipmentId": None,
             "name": params.name,
-            "equipmentType": EQUIPMENT_TYPES[params.type],
+            "type": EQUIPMENT_TYPES[params.type],
             "brand": params.brand or "",
             "model": params.model or "",
             "notes": params.notes or "",
             "isDefault": params.is_default,
             "retired": False,
-            "distance": 0,
+            "actualDistance": 0,
             "startingDistance": int((params.starting_distance_km or 0) * 1000),
         }
 
@@ -240,7 +240,7 @@ async def tp_create_equipment(
         if params.wheels:
             new_item["wheels"] = params.wheels
         if params.crank_length_mm is not None:
-            new_item["crankLength"] = params.crank_length_mm
+            new_item["crankLengthMillimeters"] = params.crank_length_mm
 
         # Append and PUT full array
         existing.append(new_item)
@@ -338,7 +338,7 @@ async def tp_update_equipment(
                 found = True
 
                 # Reject bike-only fields on shoes
-                is_shoe = item.get("equipmentType") == 2
+                is_shoe = item.get("type") == 2
                 if is_shoe:
                     for field_name in BIKE_ONLY_FIELDS:
                         if getattr(params, field_name) is not None:
@@ -367,7 +367,7 @@ async def tp_update_equipment(
                 if params.wheels is not None:
                     item["wheels"] = params.wheels
                 if params.crank_length_mm is not None:
-                    item["crankLength"] = params.crank_length_mm
+                    item["crankLengthMillimeters"] = params.crank_length_mm
                 break
 
         if not found:
