@@ -336,6 +336,84 @@ class TestUpdateWorkout:
         assert put_payload["isHidden"] is False
 
     @pytest.mark.asyncio
+    async def test_update_sets_equipment_bike_id(self):
+        existing = {
+            "workoutId": 1001,
+            "title": "Original",
+            "workoutDay": "2026-03-01T00:00:00",
+            "workoutTypeFamilyId": 2,
+            "workoutTypeValueId": 2,
+            "equipmentBikeId": None,
+        }
+        get_response = APIResponse(success=True, data=existing)
+        put_response = APIResponse(success=True, data=None)
+
+        with patch("tp_mcp.tools.workouts.TPClient") as mock_client:
+            mock_instance = AsyncMock()
+            mock_instance.ensure_athlete_id = AsyncMock(return_value=123)
+            mock_instance.get = AsyncMock(return_value=get_response)
+            mock_instance.put = AsyncMock(return_value=put_response)
+            mock_client.return_value.__aenter__.return_value = mock_instance
+
+            result = await tp_update_workout(workout_id="1001", equipment_bike_id=856675)
+
+        assert result["success"] is True
+        put_payload = mock_instance.put.call_args[1]["json"]
+        assert put_payload["equipmentBikeId"] == 856675
+
+    @pytest.mark.asyncio
+    async def test_update_clears_equipment_bike_id_with_zero(self):
+        existing = {
+            "workoutId": 1001,
+            "title": "Original",
+            "workoutDay": "2026-03-01T00:00:00",
+            "workoutTypeFamilyId": 2,
+            "workoutTypeValueId": 2,
+            "equipmentBikeId": 856675,
+        }
+        get_response = APIResponse(success=True, data=existing)
+        put_response = APIResponse(success=True, data=None)
+
+        with patch("tp_mcp.tools.workouts.TPClient") as mock_client:
+            mock_instance = AsyncMock()
+            mock_instance.ensure_athlete_id = AsyncMock(return_value=123)
+            mock_instance.get = AsyncMock(return_value=get_response)
+            mock_instance.put = AsyncMock(return_value=put_response)
+            mock_client.return_value.__aenter__.return_value = mock_instance
+
+            result = await tp_update_workout(workout_id="1001", equipment_bike_id=0)
+
+        assert result["success"] is True
+        put_payload = mock_instance.put.call_args[1]["json"]
+        assert put_payload["equipmentBikeId"] is None
+
+    @pytest.mark.asyncio
+    async def test_update_sets_equipment_shoe_id(self):
+        existing = {
+            "workoutId": 1001,
+            "title": "Original",
+            "workoutDay": "2026-03-01T00:00:00",
+            "workoutTypeFamilyId": 3,
+            "workoutTypeValueId": 3,
+            "equipmentShoeId": None,
+        }
+        get_response = APIResponse(success=True, data=existing)
+        put_response = APIResponse(success=True, data=None)
+
+        with patch("tp_mcp.tools.workouts.TPClient") as mock_client:
+            mock_instance = AsyncMock()
+            mock_instance.ensure_athlete_id = AsyncMock(return_value=123)
+            mock_instance.get = AsyncMock(return_value=get_response)
+            mock_instance.put = AsyncMock(return_value=put_response)
+            mock_client.return_value.__aenter__.return_value = mock_instance
+
+            result = await tp_update_workout(workout_id="1001", equipment_shoe_id=1343449)
+
+        assert result["success"] is True
+        put_payload = mock_instance.put.call_args[1]["json"]
+        assert put_payload["equipmentShoeId"] == 1343449
+
+    @pytest.mark.asyncio
     async def test_update_hidden(self):
         """is_hidden should update the TrainingPeaks isHidden field."""
         existing = {

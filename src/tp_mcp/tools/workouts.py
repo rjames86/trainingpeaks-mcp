@@ -565,6 +565,8 @@ async def tp_update_workout(
     is_hidden: bool | None = None,
     structure: dict[str, Any] | str | None = None,
     structured_workout: dict[str, Any] | None = None,
+    equipment_bike_id: int | None = None,
+    equipment_shoe_id: int | None = None,
 ) -> dict[str, Any]:
     """Update fields of an existing workout.
 
@@ -572,6 +574,12 @@ async def tp_update_workout(
 
     Supports either simplified ``structure`` input or a native
     ``structured_workout`` payload, but not both in the same call.
+
+    Args:
+        equipment_bike_id: Bike equipment ID to attach (from tp_get_equipment).
+            Pass 0 to clear.
+        equipment_shoe_id: Shoe equipment ID to attach (from tp_get_equipment).
+            Pass 0 to clear.
 
     Returns:
         Dict with updated workout details or error.
@@ -595,6 +603,8 @@ async def tp_update_workout(
             is_hidden=is_hidden,
             structure=structure,
             structured_workout=structured_workout,
+            equipment_bike_id=equipment_bike_id,
+            equipment_shoe_id=equipment_shoe_id,
         )
     except (ValidationError, ValueError) as e:
         msg = format_validation_error(e) if isinstance(e, ValidationError) else str(e)
@@ -699,6 +709,10 @@ async def tp_update_workout(
             existing["rpe"] = params.rpe
         if params.is_hidden is not None:
             existing["isHidden"] = params.is_hidden
+        if params.equipment_bike_id is not None:
+            existing["equipmentBikeId"] = params.equipment_bike_id or None
+        if params.equipment_shoe_id is not None:
+            existing["equipmentShoeId"] = params.equipment_shoe_id or None
         if params.structure is not None:
             existing["structure"] = json.dumps(structure_payload.wire_structure)
             if effective_if is not None:

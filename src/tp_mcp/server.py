@@ -310,6 +310,14 @@ TOOLS = [
                     "type": "object",
                     "description": RAW_STRUCTURE_DESCRIPTION,
                 },
+                "equipment_bike_id": {
+                    "type": "integer",
+                    "description": "Bike equipment ID to attach (from tp_get_equipment). Pass 0 to clear.",
+                },
+                "equipment_shoe_id": {
+                    "type": "integer",
+                    "description": "Shoe equipment ID to attach (from tp_get_equipment). Pass 0 to clear.",
+                },
             },
             "required": ["workout_id"],
         },
@@ -1672,6 +1680,8 @@ async def _h_update_workout(args):
         rpe=args.get("rpe"), structure=args.get("structure"),
         structured_workout=args.get("structured_workout"),
         is_hidden=args.get("is_hidden"),
+        equipment_bike_id=args.get("equipment_bike_id"),
+        equipment_shoe_id=args.get("equipment_shoe_id"),
     )
 
 @_handler("tp_delete_workout")

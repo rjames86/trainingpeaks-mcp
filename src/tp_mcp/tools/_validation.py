@@ -123,6 +123,8 @@ class UpdateWorkoutInput(BaseModel):
     is_hidden: bool | None = None
     structure: Any = None
     structured_workout: Any = None
+    equipment_bike_id: int | None = Field(default=None, ge=0)
+    equipment_shoe_id: int | None = Field(default=None, ge=0)
 
     @field_validator("workout_id", mode="before")
     @classmethod
